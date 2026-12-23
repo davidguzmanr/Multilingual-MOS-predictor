@@ -7,6 +7,8 @@ benchmark. The goal is a predictor that also works on languages it never saw in 
 
 ## Data
 
+Public dataset like BVCC and SOMOS to include English as well, and other available MOS datasets that I can use.
+
 Training data: [multilingual-tts/open-bible-tts-mos](https://huggingface.co/datasets/multilingual-tts/open-bible-tts-mos)
 (private), the human ratings collected for
 [OpenBibleTTS](https://arxiv.org/abs/2606.09553).
@@ -39,12 +41,4 @@ never seen in training.
 
 ## Model
 
-The starting point is the UTMOS22 strong learner
-([Saeki et al., 2022](https://arxiv.org/abs/2204.02152)), adapted for multiple languages:
-
-- a self-supervised speech encoder followed by a BLSTM and a frame-level score head, averaged over the clip
-- a data-domain embedding (one per corpus, and later per rating question) and a listener embedding
-  (one per rater); inference uses a mean listener
-- a loss that combines clipped MSE with a pairwise contrastive (ranking) term
-- the English wav2vec 2.0 encoder replaced with a multilingual one; the English phoneme encoder is left
-  out at first
+TODO
