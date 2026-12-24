@@ -7,6 +7,11 @@ export MMOS_PYTHON=python
 export MMOS_DATA=$SCRATCH/mos/packed
 export MMOS_ROOT=$SCRATCH/multilingual-mos-predictor/sweep
 export HF_HOME=$SCRATCH/huggingface
-# GPU jobs need 48 GB of GPU memory or more (WavLM-Large and w2v-BERT 2.0 use 35-39 GB)
-MMOS_SBATCH_GPU="--account=def-CHANGEME"
-MMOS_SBATCH_CPU="--account=def-CHANGEME"
+# Worker chains, "<number of jobs>|<sbatch options>" (see jobs/submit.sh): here 4 GPUs, each for 2 x 24 hours.
+# GPU jobs need 48 GB of GPU memory (WavLM-Large and w2v-BERT 2.0 use up to 35 GB).
+MMOS_WORKER_CHAINS=(
+    "2|--account=def-CHANGEME --time=1-00:00:00"
+    "2|--account=def-CHANGEME --time=1-00:00:00"
+    "2|--account=def-CHANGEME --time=1-00:00:00"
+    "2|--account=def-CHANGEME --time=1-00:00:00"
+)

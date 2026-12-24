@@ -55,10 +55,12 @@ results, data transfer and checks) and `jobs/` (Slurm). To run it on a new clust
    (5.5 GB) from the private dataset `davidguzmanr/multilingual-mos-predictor-packed`, verifies its checksums and
    caches the six speech encoders. Jobs then run offline.
 3. **Cluster settings.** Copy `jobs/env_mila.sh` (tested) or `jobs/env_trillium.sh` (a template, not tested) and
-   set the Python environment, the data and output directories, and the cluster's `sbatch` options.
-4. **Submit.** `bash jobs/submit.sh jobs/env_<cluster>.sh` freezes the code and data into the output directory
-   and submits one training run per line of the grid (`scripts/make_grid.py`), a job that resubmits unfinished
-   runs, and the frozen-encoder probe. GPU jobs need 48 GB of GPU memory.
+   set the Python environment, the data and output directories, and the worker jobs (how many, and their
+   `sbatch` options).
+4. **Submit.** `bash jobs/submit.sh jobs/env_<cluster>.sh` freezes the code and data into the output directory,
+   writes the grid (`scripts/make_grid.py`, one training run per line) and submits a few worker jobs. Each worker
+   trains the runs one after another in grid order; a run cut short by a time limit is resumed by the next
+   worker. Running the command again adds workers to finish what is left. GPU jobs need 48 GB of GPU memory.
 5. **Results.** `python scripts/aggregate.py <output directory>` prints one row per configuration.
 
 The packed data was built with `python -m mmos.prepare_data {new,pilot,somos,bvcc}` from the two listening
