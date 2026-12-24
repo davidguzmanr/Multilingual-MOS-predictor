@@ -1,0 +1,14 @@
+# Versions the pipeline was built and tested with (Python 3.10.4, CUDA 12.8 wheels of PyTorch).
+# On Alliance clusters, install from their wheelhouse (pip install --no-index) and relax a pin if a version is missing.
+torch==2.8.0
+torchaudio==2.8.0
+transformers==5.19.0
+datasets==3.6.0
+huggingface_hub==1.33.0
+numpy==1.26.4
+pandas==2.3.3
+pyarrow==25.0.1
+scipy==1.15.3
+scikit-learn==1.7.2
+soundfile==0.14.0
+soxr==1.1.0

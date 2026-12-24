@@ -9,7 +9,8 @@
 # Usage: sbatch --dependency=afterany:<array job id> --output=$ROOT/logs/sweep_%j.out jobs/sweep.sh $ROOT [round]
 ROOT=$1
 ROUND=${2:-1}
-MISSING=$(/home/mila/g/guzmand/scratch/.conda/envs/Multilingual-MOS/bin/python - "$ROOT" <<'PY'
+source "$ROOT/code/jobs/cluster.env"
+MISSING=$($MMOS_PYTHON - "$ROOT" <<'PY'
 import json, os, sys
 root = sys.argv[1]
 names = [json.loads(line)["name"] for line in open(os.path.join(root, "grid.jsonl")).read().splitlines()]
@@ -18,6 +19,6 @@ PY
 )
 echo "round $ROUND at $(date): unfinished runs: ${MISSING:-none}"
 if [ -z "$MISSING" ] || [ "$ROUND" -gt 3 ]; then exit 0; fi
-JID=$(sbatch --parsable --partition=main,unkillable,long --array="${MISSING}%10" --output="$ROOT/logs/%A_%a.out" "$ROOT/code/jobs/train_array.sh" "$ROOT")
+JID=$(sbatch --parsable $MMOS_SBATCH_GPU --array="${MISSING}%10" --output="$ROOT/logs/%A_%a.out" "$ROOT/code/jobs/train_array.sh" "$ROOT")
 echo "resubmitted as array job $JID"
-sbatch --partition=unkillable-cpu,main-cpu,long-cpu --dependency=afterany:"$JID" --output="$ROOT/logs/sweep_%j.out" "$ROOT/code/jobs/sweep.sh" "$ROOT" $((ROUND + 1))
+sbatch $MMOS_SBATCH_CPU --dependency=afterany:"$JID" --output="$ROOT/logs/sweep_%j.out" "$ROOT/code/jobs/sweep.sh" "$ROOT" $((ROUND + 1))

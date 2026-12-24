@@ -42,3 +42,28 @@ never seen in training.
 ## Model
 
 TODO
+
+## Running the experiments
+
+The pipeline is in `mmos/` (data packing, model, training, frozen-encoder probe), `scripts/` (experiment grid,
+results, data transfer and checks) and `jobs/` (Slurm). To run it on a new cluster:
+
+1. **Code and environment.** Clone the repository, then `bash scripts/setup_env.sh` creates a virtual
+   environment with the versions in `requirements.txt` (Python 3.10, PyTorch 2.8).
+2. **Data and encoders.** On a node with internet access, after `hf auth login`, run
+   `python scripts/packed_data.py download --data $SCRATCH/mos/packed`. It fetches the packed training data
+   (5.5 GB) from the private dataset `davidguzmanr/multilingual-mos-predictor-packed`, verifies its checksums and
+   caches the six speech encoders. Jobs then run offline.
+3. **Cluster settings.** Copy `jobs/env_mila.sh` (tested) or `jobs/env_trillium.sh` (a template, not tested) and
+   set the Python environment, the data and output directories, and the cluster's `sbatch` options.
+4. **Submit.** `bash jobs/submit.sh jobs/env_<cluster>.sh` freezes the code and data into the output directory
+   and submits one training run per line of the grid (`scripts/make_grid.py`), a job that resubmits unfinished
+   runs, and the frozen-encoder probe. GPU jobs need 48 GB of GPU memory.
+5. **Results.** `python scripts/aggregate.py <output directory>` prints one row per configuration.
+
+The packed data was built with `python -m mmos.prepare_data {new,pilot,somos,bvcc}` from the two listening
+studies, the SOMOS release and the VoiceMOS 2022 build of BVCC (the source paths at the top of
+`mmos/prepare_data.py` are those of the Mila cluster), and checked with `scripts/audit_data.py`. Private copies of
+the sources are on Hugging Face: `davidguzmanr/multilingual-tts-mos`, `davidguzmanr/open-bible-tts-mos`,
+`davidguzmanr/somos` and `davidguzmanr/bvcc`. The BVCC copy and the packed data contain Blizzard Challenge
+samples, whose terms forbid redistribution, so both must stay private.

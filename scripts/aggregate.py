@@ -21,11 +21,11 @@ from scipy.stats import spearmanr
 
 ap = argparse.ArgumentParser()
 ap.add_argument("root")
-ap.add_argument("--data", default="/network/scratch/g/guzmand/datasets/mos/packed")
+ap.add_argument("--data", help="packed data directory; default: the frozen copy in ROOT/data")
 ap.add_argument("--show-test", action="store_true")
 args = ap.parse_args()
 
-clips = pd.concat([pd.read_parquet(p) for p in glob.glob(os.path.join(args.data, "clips_*.parquet"))]).set_index("clip_key")
+clips = pd.concat([pd.read_parquet(p) for p in glob.glob(os.path.join(args.data or os.path.join(args.root, "data"), "clips_*.parquet"))]).set_index("clip_key")
 rows, test_preds = [], {}
 for run_dir in sorted(glob.glob(os.path.join(args.root, "runs", "*"))):
     path = os.path.join(run_dir, "metrics.jsonl")
